@@ -23,17 +23,16 @@ use crate::jose::Jwk;
 
 const PUB1: &str = r#"{
     "alg": "ECMR",
-    "kty":"EC",
-    "crv":"P-521",
-    "x":"ARMEJ-j3d1XTYnWVIcTBLx-CsLW2L1j31j91AFw7Q-XIo1EvNQnSp9jZMp4BG9B2UOpeA9CpuByzCWkKR8j4Xlu4",
-    "y":"Abhfvfn8PCMeaD-zXRYGc2PNLPvx9lfXbO4ujG-oA2qVST0f_Gm1n1Fo64yhOA-POepFuzO3VQBSu2HBh2W_0AZY"
+    "kty": "EC",
+    "crv": "P-521",
+    "x": "ARMEJ-j3d1XTYnWVIcTBLx-CsLW2L1j31j91AFw7Q-XIo1EvNQnSp9jZMp4BG9B2UOpeA9CpuByzCWkKR8j4Xlu4",
+    "y": "Abhfvfn8PCMeaD-zXRYGc2PNLPvx9lfXbO4ujG-oA2qVST0f_Gm1n1Fo64yhOA-POepFuzO3VQBSu2HBh2W_0AZY"
 }"#;
 
 const PUB2: &str = r#"{
     "alg": "ECMR",
-    "crv": "P-521",
-    "d": "AfzVlb8M1oqMD81H9CM9WA29rAp6AwlHLYcHWnqhB-9qX3JfLAza2WiNS8WXpThl80QTiEyyFk-WWLoyAJ-dEWGU",
     "kty": "EC",
+    "crv": "P-521",
     "x": "AKUjAYzkwyvYMf_kaPB7sCpMmSXtAB0fEtpoomxJItcJh_uUbVAoCa2CEHmKvNYnDbOBlpuaZYHkfmrn00LaC-ys",
     "y": "ASH_5_uGnl_nrtbaRYclJbK_6bxhz2oI7ZcAq9oIRGKF1YBX0X7cm50uXcqIn0E2ixNd8zvxG996_27ydO9KKTh8"
 }"#;
@@ -63,14 +62,13 @@ const ADDITION: &str = r#"{
   "y": "Aa44e2GyQKArXq39QPvTu4D_u8kNdSIXOZuWduRzwIXRwfkCGV177sAC4bQcKQdtb1kU20U589qeGG0dUwNCMpJD"
 }"#;
 
-// // Output from `jose jwk exc -l- -r- <<< "$pub1$pub2"`
-// // This doesn't appear to actually be subtraction since this doesn't add up...
-// const SUBTRACTION: &str = r#"{
-//   "crv": "P-521",
-//   "kty": "EC",
-//   "x": "AaG_X2ASudUbzUj2P3WkRc5EDmXrQhOykyqUMZzwe9hLecXqJ-lh5gETEHS1O0X0OIPR1CgBEMA4E_rnVJlQivx_",
-//   "y": "AL7_5J63H2BnK7g_jlyHs14E_HLTGTKLxgiGTCFBH1x66xPRiM9sgepOp1FKX2izNH0ZyrkMUSon2npDwkbAs7tG"
-// }"#;
+// Output from `jose jwk exc -l- -r- <<< "$pub1$pub2"`
+const SUBTRACTION: &str = r#"{
+    "kty": "EC",
+    "crv": "P-521",
+    "x": "ACoNeSvRIPVSRNHgr9k2zTtSy9mrF7cIPT-3pBla5CtSiXSzdcJ-_QTGjO2iLa2T19-qWjtGTS4-DJQ0e_LCfJHG",
+    "y": "AeYTMGp5Pwsz18Zx-I4OEFyuIVMKE74qS2Uu93xO-hXOBr7LGdQ5dHmOlYbcp_aeoI9U6cH4JsB_Mz-u6WzPrUZ5"
+}"#;
 
 fn pub1_jwk() -> PublicKey<p521::NistP521> {
     EcJwk::to_pub(&serde_json::from_str(PUB1).unwrap()).unwrap()
@@ -102,16 +100,12 @@ fn test_ecmr_add() {
     assert_json_eq(&out.to_jwk_string(), ADDITION);
 }
 
-// FIXME:ecmr_sub: this is how ECMR subtraction is supposed to work according to the docs.
-// However, I must be missing something because our results don't match.
-// #[test]
-// fn test_ecmr_sub() {
-//     let out = ecmr_sub(&pub1_jwk(), &pub2_jwk()).unwrap();
-//     assert_json_eq(&out.to_jwk_string(), SUBTRACTION);
-// }
+#[test]
+fn test_ecmr_sub() {
+    let out = ecmr_sub(&pub1_jwk(), &pub2_jwk()).unwrap();
+    assert_json_eq(&out.to_jwk_string(), SUBTRACTION);
+}
 
-// FIXME:ecmr_sub: nothing to fix here, but note that this round trip test does
-// indeed work, even though the `jose jwk` result above does not match.
 #[test]
 fn test_ecmr_add_sub() {
     let pub1 = pub1_jwk();
