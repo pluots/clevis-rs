@@ -188,9 +188,6 @@ where
         .map_err(|_| Error::IdentityPointCreated)
 }
 
-// FIXME:ecmr_sub subtraction doesn't match up with the `jose` CLI for some reason, but appears
-// otherwise correct. My guess is that it isn't actually doing subtraction, but I am not sure what
-// it is doing instead... See the test file for more comments.
 /// Point subtraction, per ECMR in <https://www.mankier.com/1/jose-jwk-exc>
 pub fn ecmr_sub<C>(local: &PublicKey<C>, remote: &PublicKey<C>) -> Result<PublicKey<C>>
 where
